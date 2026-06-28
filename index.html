@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>the void, as a degree · matsu Möbius</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0814;--teal:#46d6c8;--blue:#5b8cff;--amber:#ff8a3d;--gold:#ffd27a;--void:#b7aee6;
+    --text:#ece6f5;--dim:#9a93b5;--line:#ece6f51a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--ink);color:var(--text);font-family:'Space Mono',monospace;overflow:hidden;
+    background-image:radial-gradient(circle at 46% 40%, #1c1436 0%, #0e0a1d 46%, #070510 100%);}
+  #gl{position:fixed;inset:0;display:block;z-index:0;touch-action:none}
+  .ui{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .ui > *{pointer-events:auto}
+
+  .title{position:absolute;top:28px;left:28px;max-width:54vw}
+  .eyebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:11px}
+  .title h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(20px,3.3vw,31px);line-height:1.16;letter-spacing:-.01em}
+  .title h1 .v{color:var(--void);font-style:italic} .title h1 .a{color:var(--amber)}
+
+  /* the dial = the vertical −1..0..+1 axis through the pivot */
+  .dial{position:absolute;right:42px;top:50%;transform:translateY(-50%);height:min(64vh,460px);width:118px;display:flex;align-items:stretch;gap:14px}
+  .bar{width:10px;border-radius:6px;position:relative;
+    background:linear-gradient(180deg,var(--amber) 0%, #6a5f86 46%, #2a2440 50%, #6a5f86 54%, var(--teal) 100%);
+    box-shadow:0 0 22px #00000066, inset 0 0 8px #00000088}
+  .needle{position:absolute;left:-6px;right:-6px;height:2px;background:var(--text);box-shadow:0 0 10px var(--text);transition:top .05s linear}
+  .needle::after{content:"";position:absolute;right:-9px;top:-4px;border-left:9px solid var(--text);border-top:5px solid transparent;border-bottom:5px solid transparent}
+  .scale{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--dim);text-align:left}
+  .scale .lab{display:flex;flex-direction:column;gap:2px;transition:opacity .18s, color .3s}
+  .scale .lab .k{font-family:'Fraunces',serif;font-size:24px;line-height:1}
+  .scale .top .k{color:var(--amber)} .scale .mid .k{color:var(--void)} .scale .bot .k{color:var(--teal)}
+  .scale .sm{font-size:10px;color:#7c7596;letter-spacing:.02em}
+
+  .degree{position:absolute;right:42px;top:calc(50% + min(34vh,242px));font-family:'Space Mono',monospace;font-size:13px;color:var(--gold);text-align:right;width:118px}
+  .degree b{font-size:22px;color:var(--text)}
+
+  .controls{position:absolute;left:28px;bottom:26px;display:flex;flex-direction:column;gap:12px;width:min(330px,72vw)}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .btn{font-family:'Space Mono',monospace;font-size:12px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:#13102288;color:var(--text);cursor:pointer;backdrop-filter:blur(6px)}
+  .btn:hover{border-color:var(--teal)} .btn.on{border-color:var(--amber);color:var(--gold)} .btn:active{transform:scale(.97)}
+  .hint{font-size:11px;color:#6f6a86}
+  .scrub{width:100%;display:flex;align-items:center;gap:10px}
+  .scrub label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;flex:1;
+    background:linear-gradient(90deg,var(--teal),#2a2440,var(--amber));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--text);box-shadow:0 0 8px var(--text);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:none;cursor:pointer}
+
+  .flag{position:absolute;right:42px;bottom:26px;max-width:min(360px,64vw);font-size:11px;line-height:1.6;color:var(--dim);text-align:right;border-right:2px solid var(--void);padding-right:13px}
+  .flag b{color:var(--void)}
+  @media (max-width:760px){
+    .title{max-width:88vw}.dial{right:18px;width:96px;height:52vh}.degree{right:18px;width:96px;top:calc(50% + 28vh)}
+    .flag{display:none}.controls{width:84vw}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui">
+  <div class="title">
+    <div class="eyebrow">the void · as a degree · not a switch</div>
+    <h1>Pine bleeds into wait.<br>The <span class="v">void</span> is the <span class="a">zero-crossing</span>.</h1>
+  </div>
+
+  <div class="dial">
+    <div class="bar"><div class="needle" id="needle" style="top:0%"></div></div>
+    <div class="scale">
+      <div class="lab top" id="labTop"><span class="k">待つ</span><span class="sm">wait · forward · +1</span></div>
+      <div class="lab mid" id="labMid"><span class="k">空</span><span class="sm">void · balance · 0</span></div>
+      <div class="lab bot" id="labBot"><span class="k">松</span><span class="sm">pine · back · −1</span></div>
+    </div>
+  </div>
+  <div class="degree">degree<br><b id="deg">+1.00</b></div>
+
+  <div class="controls">
+    <div class="row">
+      <button class="btn on" id="bRun">▶ let it ride</button>
+      <button class="btn on" id="bSpin">⊙ spin</button>
+      <button class="btn" id="bEdge">trace the edge</button>
+    </div>
+    <div class="scrub"><label>dial the void</label><input type="range" id="scrub" min="0" max="1256" value="0"></div>
+    <div class="hint" id="hint">drag the strip to turn it · scrub to move the spark by hand</div>
+  </div>
+
+  <div class="flag">
+    <b>the honest grain:</b> the trit sampled this — <b>−1 / 0 / +1</b> were three photographs of one continuous swing. The strip's own coordinate, <b>cos(u/2)</b>, already <i>was</i> this dial; the snapping word was me thresholding it. Now it cross-fades, and the void glows only where the value truly passes through nothing.
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas=document.getElementById("gl");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(46,1,0.1,100);
+camera.position.set(0,1.7,6.4); camera.lookAt(0,0,0);
+const group=new THREE.Group(); scene.add(group);
+
+const R=2.25,HW=0.72,UN=260,VN=22;
+const cTeal=new THREE.Color(0x46d6c8), cAmber=new THREE.Color(0xff8a3d),
+      cVoid=new THREE.Color(0x2a2440), cWhite=new THREE.Color(0xffffff);
+function surf(u,v){const c=Math.cos(u/2),s=Math.sin(u/2),r=R+v*c;return [r*Math.cos(u),r*Math.sin(u),v*s];}
+
+// strip recoloured by the DEGREE g=cos(u/2): bright amber(+1) -> dim void(0) -> bright teal(-1)
+const pos=[],col=[],idx=[];
+for(let i=0;i<=UN;i++){
+  const u=i/UN*Math.PI*2, g=Math.cos(u/2);
+  const pole=g>=0?cAmber:cTeal;
+  const cc=cVoid.clone().lerp(pole, Math.abs(g));        // dim at the void, bright at the poles
+  for(let j=0;j<=VN;j++){
+    const v=(j/VN-0.5)*2*HW, p=surf(u,v); pos.push(p[0],p[1],p[2]);
+    col.push(cc.r,cc.g,cc.b);
+  }
+}
+for(let i=0;i<UN;i++)for(let j=0;j<VN;j++){const a=i*(VN+1)+j,b=a+(VN+1),c=a+1,d=b+1;idx.push(a,b,d,a,d,c);}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+geo.setIndex(idx); geo.computeVertexNormals();
+const strip=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,metalness:0.34,roughness:0.44,emissive:0x0e0a1d,emissiveIntensity:0.5}));
+group.add(strip);
+group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.04})));
+
+// the single edge (one-sidedness proof)
+const ep=[];for(let i=0;i<=UN*2;i++){const u=i/(UN*2)*Math.PI*4,p=surf(u,HW);ep.push(new THREE.Vector3(p[0],p[1],p[2]));}
+const edgeGeo=new THREE.BufferGeometry().setFromPoints(ep);
+const edgeLine=new THREE.Line(edgeGeo,new THREE.LineBasicMaterial({color:0xffd27a,transparent:true,opacity:0.95}));
+edgeGeo.setDrawRange(0,0); group.add(edgeLine);
+
+// traveller
+const trav=new THREE.Mesh(new THREE.SphereGeometry(0.13,20,20),new THREE.MeshBasicMaterial({color:0xffe7c9}));
+group.add(trav);
+const travLight=new THREE.PointLight(0xffb060,1.6,6); group.add(travLight);
+
+scene.add(new THREE.AmbientLight(0x6a6a9a,0.72));
+const key=new THREE.DirectionalLight(0x9fd0ff,0.9); key.position.set(3,5,4); scene.add(key);
+
+// state
+let spin=!reduce, run=!reduce, tracing=false, edgeProg=0, tU=0;
+let drag=false,px=0,py=0,ry=0.4,rx=-0.5;
+const needle=document.getElementById("needle"), deg=document.getElementById("deg");
+const labTop=document.getElementById("labTop"), labMid=document.getElementById("labMid"), labBot=document.getElementById("labBot");
+const scrub=document.getElementById("scrub");
+const TWO=Math.PI*2, FOUR=Math.PI*4;
+
+function down(e){drag=true;const t=e.touches?e.touches[0]:e;px=t.clientX;py=t.clientY;}
+function move(e){if(!drag)return;const t=e.touches?e.touches[0]:e;ry+=(t.clientX-px)*0.008;rx+=(t.clientY-py)*0.008;rx=Math.max(-1.3,Math.min(1.3,rx));px=t.clientX;py=t.clientY;if(e.cancelable)e.preventDefault();}
+function up(){drag=false;}
+canvas.addEventListener("mousedown",down);addEventListener("mousemove",move);addEventListener("mouseup",up);
+canvas.addEventListener("touchstart",down,{passive:false});canvas.addEventListener("touchmove",move,{passive:false});addEventListener("touchend",up);
+
+document.getElementById("bRun").onclick=function(){run=!run;this.classList.toggle("on",run);this.textContent=run?"▶ let it ride":"❚❚ hold";};
+document.getElementById("bSpin").onclick=function(){spin=!spin;this.classList.toggle("on",spin);this.textContent=spin?"⊙ spin":"▷ still";};
+document.getElementById("bEdge").onclick=function(){tracing=!tracing;this.classList.toggle("on",tracing);
+  if(tracing){edgeProg=0;this.textContent="hide edge";document.getElementById("hint").textContent="one edge — it rounds twice before it closes";}
+  else{edgeGeo.setDrawRange(0,0);this.textContent="trace the edge";}};
+scrub.addEventListener("input",()=>{run=false;document.getElementById("bRun").classList.remove("on");document.getElementById("bRun").textContent="❚❚ hold";tU=parseFloat(scrub.value)/1000;});
+
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener("resize",resize);resize();
+
+function loop(){
+  requestAnimationFrame(loop);
+  if(spin&&!drag) ry+=0.0045;
+  group.rotation.y=ry; group.rotation.x=rx;
+  if(run){ tU+=0.012; if(tU>FOUR)tU-=FOUR; scrub.value=Math.round(tU*1000); }
+
+  const g=Math.cos(tU/2);                    // the degree, continuous in [-1,+1]
+  const tv=HW*0.86, p=surf(tU,tv);
+  trav.position.set(p[0],p[1],p[2]); travLight.position.set(p[0],p[1],p[2]);
+
+  // traveller colour: teal(-1) -> amber(+1), whitening toward the void(0)
+  const voidness=1-Math.abs(g);
+  const base=cTeal.clone().lerp(cAmber,(g+1)/2);
+  const cc=base.lerp(cWhite,voidness*0.7);
+  trav.material.color.copy(cc); travLight.color.copy(cc);
+  travLight.intensity=1.2+voidness*1.8;       // the void glows brightest at the crossing
+
+  // dial
+  needle.style.top=((1-g)/2*100)+"%";
+  deg.textContent=(g>=0?"+":"")+g.toFixed(2);
+  labTop.style.opacity=0.28+Math.max(0,g)*0.72;
+  labBot.style.opacity=0.28+Math.max(0,-g)*0.72;
+  labMid.style.opacity=0.28+voidness*0.72;
+  labMid.querySelector(".k").style.textShadow=`0 0 ${8+voidness*30}px rgba(183,174,230,${voidness})`;
+
+  if(tracing){edgeProg=Math.min(edgeProg+(reduce?16:9),ep.length);edgeGeo.setDrawRange(0,Math.floor(edgeProg));}
+  renderer.render(scene,camera);
+}
+loop();
+</script>
+</body>
+</html>
