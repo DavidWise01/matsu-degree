@@ -1,0 +1,9 @@
+ROOT0-DLW-CHAIN-v1
+index : 60
+slug  : matsu-degree
+seal  : 1a3c52f916c79e5c58369ccf0dd9e75f775dd8c3f55e143a3ab5f49204f458c3
+prev  : cc0380c93bbbe497c8f8bc2b5ccddc8cfb7537cae8462a304a7b999fdd54a6c9
+link  : 9b780ff851ca33e8d07dae7abaaec4c7550db4b1e4af230aa807a8354dc72e3e
+head  : 3447d3a0533aaf1e29a8bdc67a9774884fb3ae9dbc8a17064b7a008ca3c4ec90
+
+— the tether: link = sha256(index|slug|seal|prev). the chain head commits to the whole corpus.
